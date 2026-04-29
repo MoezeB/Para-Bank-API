@@ -1,0 +1,86 @@
+public void postFunction() {
+
+    RequestSpecification rqs = RestAssured.given();
+
+    //add data in the request
+    Map<String, Object> data = new HashMap<>();
+    data.put("Name", "Moeze");
+    data.put("Salary", 5000);
+    data.put("City", "New York");
+
+    //add data in the body
+    rqs.body(data);
+    rqs.header("Content-Type","application/json");
+
+    //send data with post() & get the response
+    Response obj = rqs.post("https://httpbin.org/post");
+
+    // PRINT EVERYTHING- TEST CASES
+    SoftAssert sas = new SoftAssert();
+
+    // BASIC VALIDATIONS
+    sas.assertEquals(obj.getStatusCode(), 200);
+    sas.assertTrue(obj.getTime() < 5000); // realistic threshold
+    sas.assertNotNull(obj.getBody());
+    sas.assertTrue(obj.getHeader("Content-Type").toLowerCase().contains("application/json"));
+
+    System.out.println("Status Code: " + obj.getStatusCode());
+    System.out.println("Response Time: " + obj.getTime());
+    System.out.println("Response Header: " + obj.getHeader("Content-Type"));
+    System.out.println("Response Body: ");
+    System.out.println();
+    System.out.println(obj.asString());
+
+    //>> needed to break Json with parser => JsonPath
+    JsonPath jp = obj.jsonPath();
+
+    // DATA VALIDATION (THIS is your real test case)
+    sas.assertEquals(jp.get("json.Name"), "Moeze");
+    sas.assertEquals(jp.get("json.Salary"), 5000);
+
+    sas.assertAll();
+}
+	public void postFunction() {
+
+	    RequestSpecification rqs = RestAssured.given();
+
+	    //add data in the request
+	    Map<String, Object> data = new HashMap<>();
+	    data.put("Name", "Moeze");
+	    data.put("Salary", 5000);
+	    data.put("City", "New York");
+
+		//add data in the body
+	    rqs.body(data);
+	    rqs.header("Content-Type","application/json");
+
+	   //send data with post() & get the response
+	    Response obj = rqs.post("https://httpbin.org/post");
+
+	    // PRINT EVERYTHING- TEST CASES
+	    SoftAssert sas = new SoftAssert();
+	    sas.assertTrue(obj.statusCode()==200);
+	    sas.assertTrue(obj.statusCode()<1000);
+	    sas.assertTrue(obj.header("Content-Type").contains("application/json"));
+	    sas.assertTrue(!obj.body().toString().equals(null));
+	    sas.assertTrue(obj.body().toString().contains("Name"));
+	    sas.assertTrue(obj.body().toString().contains("Salary"));
+	    
+	    
+	    System.out.println("Status Code: " + obj.getStatusCode());
+	    System.out.println("Response Time: " + obj.getTime());
+	    System.out.println("Response Header: " + obj.getHeader("Content-Type"));
+	    System.out.println("Response Body: "); // not null
+	    System.out.println();
+	    System.out.println(obj.asString());
+	  
+	    //>> needed to break Json with parser => JsonPath
+	    JsonPath jp = obj.jsonPath();
+	    jp.get("json.Name"); // Moeze
+	    sas.assertEquals(jp.get("json.Name"), "Moeze");
+	    jp.get("json.Salary"); //5000
+	    sas.assertEquals(jp.get("json.Salary"), 5000);
+	    sas.assertAll();
+	    
+	    // obj.headers(); JSON
+	}
